@@ -95,4 +95,3 @@ curl -X POST http://localhost:8080/api/groups \
 - [ ] Android client (Kotlin)
 - [ ] Receipt scanning with OCR to auto-fill expenses
 - [ ] Unequal splits (by amount or percentage)
-- [ ] Deployment
