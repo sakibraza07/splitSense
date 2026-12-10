@@ -35,7 +35,7 @@ public class GroupController {
 
     @PostMapping("/{groupId}/members")
     public Group addMember(@PathVariable Long groupId, @Valid @RequestBody AddMemberRequest request) {
-        return groupService.addMember(groupId, request.getUserId());
+        return groupService.addMember(groupId, request.getEmail());
     }
 
     @PutMapping("/{id}")

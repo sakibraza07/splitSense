@@ -47,12 +47,12 @@ public class GroupService {
     }
 
     // Any member can add people
-    public Group addMember(Long groupId, Long userIdToAdd) {
+    public Group addMember(Long groupId, String email) {
         Group group = guard.requireMember(groupId, currentUser.get());
-        User newMember = userRepo.findById(userIdToAdd)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        User newMember = userRepo.findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No account with that email"));
         boolean already = group.getMembers().stream()
-                .anyMatch(u -> u.getId().equals(userIdToAdd));
+                .anyMatch(u -> u.getId().equals(newMember.getId()));
         if (!already) {
             group.getMembers().add(newMember);
         }
