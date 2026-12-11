@@ -13,6 +13,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import java.util.HashMap;
 import java.util.Map;
 import com.sakib.splitSense.service.NotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
@@ -57,8 +59,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneric(Exception ex) {
+        log.error("Unhandled error", ex);  // full details stay in your server log
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Something went wrong: " + ex.getMessage()));
+                .body(Map.of("error", "Something went wrong"));
     }
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<Map<String, String>> handleNoResource(NoResourceFoundException ex) {
@@ -77,4 +80,5 @@ public class GlobalExceptionHandler {
         String msg = ex.getReason() != null ? ex.getReason() : "Error";
         return ResponseEntity.status(ex.getStatusCode()).body(Map.of("error", msg));
     }
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 }
