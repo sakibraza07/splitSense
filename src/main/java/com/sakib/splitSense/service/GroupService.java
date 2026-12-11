@@ -7,7 +7,7 @@ import com.sakib.splitSense.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -86,5 +86,47 @@ public class GroupService {
         }
         group.getMembers().removeIf(u -> u.getId().equals(userIdToRemove));
         return groupRepo.save(group);
+    }
+    // no 0/O or 1/I/L, so codes are easy to type
+    private static final String CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    private final SecureRandom random = new SecureRandom();
+
+    private String newCode() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 8; i++) {
+            sb.append(CODE_CHARS.charAt(random.nextInt(CODE_CHARS.length())));
+        }
+        return sb.toString();
+    }
+
+    // Any member can see the code; it's created the first time
+    public String getInviteCode(Long groupId) {
+        Group group = guard.requireMember(groupId, currentUser.get());
+        if (group.getInviteCode() == null) {
+            group.setInviteCode(newCode());
+            groupRepo.save(group);
+        }
+        return group.getInviteCode();
+    }
+
+    // Owner only: the old code stops working
+    public String resetInviteCode(Long groupId) {
+        Group group = guard.requireOwner(groupId, currentUser.get());
+        group.setInviteCode(newCode());
+        groupRepo.save(group);
+        return group.getInviteCode();
+    }
+
+    public Group joinGroup(String code) {
+        User me = currentUser.get();
+        Group group = groupRepo.findByInviteCode(code.trim().toUpperCase())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid invite code"));
+        boolean already = group.getMembers().stream()
+                .anyMatch(u -> u.getId().equals(me.getId()));
+        if (!already) {
+            group.getMembers().add(me);
+            groupRepo.save(group);
+        }
+        return group;
     }
 }

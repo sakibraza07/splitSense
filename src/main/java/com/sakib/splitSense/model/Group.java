@@ -2,7 +2,7 @@ package com.sakib.splitSense.model;
 
 import jakarta.persistence.*;
 import java.util.List;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 @Entity
 @Table(name = "groups")
 public class Group {
@@ -32,6 +32,12 @@ public class Group {
     @JoinColumn(name = "created_by")
     private User createdBy;
 
+    @JsonIgnore  // keeps the code out of normal group responses
+    @Column(unique = true, length = 8)
+    private String inviteCode;
+
+    public String getInviteCode() { return inviteCode; }
+    public void setInviteCode(String inviteCode) { this.inviteCode = inviteCode; }
     public User getCreatedBy() { return createdBy; }
     public void setCreatedBy(User createdBy) { this.createdBy = createdBy; }
 }
