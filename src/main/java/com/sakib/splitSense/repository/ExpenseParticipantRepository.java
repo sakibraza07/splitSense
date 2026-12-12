@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface ExpenseParticipantRepository extends JpaRepository<ExpenseParticipant, Long> {
     List<ExpenseParticipant> findByUserId(Long userId);
+    void deleteByExpense_Group_Id(Long groupId);
 }

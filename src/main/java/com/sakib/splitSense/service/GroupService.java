@@ -2,10 +2,14 @@ package com.sakib.splitSense.service;
 
 import com.sakib.splitSense.model.Group;
 import com.sakib.splitSense.model.User;
+import com.sakib.splitSense.repository.ExpenseParticipantRepository;
+import com.sakib.splitSense.repository.ExpenseRepository;
 import com.sakib.splitSense.repository.GroupRepository;
+import com.sakib.splitSense.repository.PaymentRepository;
 import com.sakib.splitSense.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -18,13 +22,22 @@ public class GroupService {
     private final UserRepository userRepo;
     private final AccessGuard guard;
     private final CurrentUser currentUser;
+    private final ExpenseRepository expenseRepo;
+    private final ExpenseParticipantRepository participantRepo;
+    private final PaymentRepository paymentRepo;
 
     public GroupService(GroupRepository groupRepo, UserRepository userRepo,
-                        AccessGuard guard, CurrentUser currentUser) {
+                        AccessGuard guard, CurrentUser currentUser,
+                        ExpenseRepository expenseRepo,
+                        ExpenseParticipantRepository participantRepo,
+                        PaymentRepository paymentRepo) {
         this.groupRepo = groupRepo;
         this.userRepo = userRepo;
         this.guard = guard;
         this.currentUser = currentUser;
+        this.expenseRepo = expenseRepo;
+        this.participantRepo = participantRepo;
+        this.paymentRepo = paymentRepo;
     }
 
     // Creator becomes the owner and the first member
@@ -66,9 +79,13 @@ public class GroupService {
         return groupRepo.save(group);
     }
 
-    // Only the owner can delete
+    // Only the owner can delete. All or nothing: if any step fails, nothing is deleted
+    @Transactional
     public void deleteGroup(Long id) {
         Group group = guard.requireOwner(id, currentUser.get());
+        participantRepo.deleteByExpense_Group_Id(id);
+        expenseRepo.deleteByGroupId(id);
+        paymentRepo.deleteByGroupId(id);
         groupRepo.delete(group);
     }
 
@@ -87,6 +104,7 @@ public class GroupService {
         group.getMembers().removeIf(u -> u.getId().equals(userIdToRemove));
         return groupRepo.save(group);
     }
+
     // no 0/O or 1/I/L, so codes are easy to type
     private static final String CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     private final SecureRandom random = new SecureRandom();

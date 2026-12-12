@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<Payment> findByGroupId(Long groupId);
+    void deleteByGroupId(Long groupId);
 }
