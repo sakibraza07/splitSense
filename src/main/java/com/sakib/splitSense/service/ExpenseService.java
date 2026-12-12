@@ -37,11 +37,20 @@ public class ExpenseService {
     private AccessGuard accessGuard;
 
     /**
-     * Creates an expense and splits it evenly among all members of the group.
-     * groupService.getGroupById() checks the current user is a member.
+     * Splits an expense evenly among all members of the group.
      */
     @Transactional
     public Expense createExpenseSplitEvenly(Long groupId, String description, BigDecimal amount, User paidBy) {
+        return createExpenseSplitEvenly(groupId, description, amount, paidBy, null);
+    }
+
+    /**
+     * Splits an expense evenly among the chosen members.
+     * participantIds == null means everyone in the group.
+     */
+    @Transactional
+    public Expense createExpenseSplitEvenly(Long groupId, String description, BigDecimal amount,
+                                            User paidBy, List<Long> participantIds) {
         if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException("Amount must be greater than zero");
         }
@@ -63,18 +72,27 @@ public class ExpenseService {
             throw new IllegalArgumentException("Payer is not a member of this group");
         }
 
+        List<User> sharers = members;
+        if (participantIds != null) {
+            java.util.Set<Long> wanted = new java.util.HashSet<>(participantIds);
+            sharers = members.stream().filter(m -> wanted.contains(m.getId())).toList();
+            if (wanted.isEmpty() || sharers.size() != wanted.size()) {
+                throw new IllegalArgumentException("Choose at least one person, all from this group");
+            }
+        }
+
         Expense expense = new Expense();
         expense.setDescription(description);
         expense.setAmount(amount);
         expense.setGroup(group);
         expense.setPaidBy(paidBy);
 
-        int n = members.size();
+        int n = sharers.size();
         BigDecimal cent = new BigDecimal("0.01");
         BigDecimal baseShare = amount.divide(BigDecimal.valueOf(n), 2, RoundingMode.DOWN);
         BigDecimal remainder = amount.subtract(baseShare.multiply(BigDecimal.valueOf(n)));
 
-        for (User member : members) {
+        for (User member : sharers) {
             BigDecimal share = baseShare;
             if (remainder.signum() > 0) {
                 share = share.add(cent);
@@ -88,7 +106,6 @@ public class ExpenseService {
 
         return expenseRepository.save(expense);
     }
-
     /**
      * Only the payer of the expense or the group owner can delete it.
      */

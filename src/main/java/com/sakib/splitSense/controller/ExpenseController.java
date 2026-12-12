@@ -44,7 +44,8 @@ public class ExpenseController {
                 request.getGroupId(),
                 request.getDescription(),
                 request.getAmount(),
-                paidBy
+                paidBy,
+                request.getParticipantIds()
         );
     }
 

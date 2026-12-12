@@ -2,7 +2,7 @@ package com.sakib.splitSense.model;
 
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
-
+import java.util.List;
 public class CreateExpenseRequest {
 
     @NotNull(message = "groupId is required")
@@ -31,4 +31,9 @@ public class CreateExpenseRequest {
 
     public Long getPaidById() { return paidById; }
     public void setPaidById(Long paidById) { this.paidById = paidById; }
+    // optional: who shares this expense (null = everyone)
+    private List<Long> participantIds;
+
+    public List<Long> getParticipantIds() { return participantIds; }
+    public void setParticipantIds(List<Long> participantIds) { this.participantIds = participantIds; }
 }
