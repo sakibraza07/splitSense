@@ -1,7 +1,10 @@
 package com.sakib.splitSense.controller;
 
+import com.sakib.splitSense.model.UpdateUpiRequest;
 import com.sakib.splitSense.model.UpdateUserRequest;
 import com.sakib.splitSense.model.User;
+import com.sakib.splitSense.repository.UserRepository;
+import com.sakib.splitSense.service.CurrentUser;
 import com.sakib.splitSense.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,14 +22,32 @@ public class UserController {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private CurrentUser currentUser;
+
+    @Autowired
+    private UserRepository userRepository;
+
     @GetMapping("/me")
     public User getCurrentUser(Authentication authentication) {
         return userService.getUserById(Long.valueOf(authentication.getName()));
     }
 
+    // saves the UPI ID of whoever is logged in, so nobody can change someone else's
+    @PutMapping("/me/upi")
+    public User updateMyUpiId(@Valid @RequestBody UpdateUpiRequest request) {
+        User user = currentUser.get();
+        user.setUpiId(request.getUpiId());
+        return userRepository.save(user);
+    }
+
     @GetMapping("/{id}")
-    public User getUserById(@PathVariable Long id) {
-        return userService.getUserById(id);
+    public ResponseEntity<?> getUserById(@PathVariable Long id, Authentication authentication) {
+        if (!isSelf(id, authentication)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "You can only view your own account"));
+        }
+        return ResponseEntity.ok(userService.getUserById(id));
     }
 
     @PutMapping("/{id}")

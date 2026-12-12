@@ -1,5 +1,4 @@
 package com.sakib.splitSense.model;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -53,6 +52,14 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
-    @JsonIgnore
-    private String password;
+    @Column(name = "upi_id", length = 100)
+    private String upiId;
+
+    public String getUpiId() {
+        return upiId;
+    }
+
+    public void setUpiId(String upiId) {
+        this.upiId = upiId;
+    }
 }
