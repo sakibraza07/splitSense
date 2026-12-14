@@ -1,9 +1,10 @@
 package com.sakib.splitSense.controller;
 
+import com.sakib.splitSense.model.DeleteAccountRequest;
 import com.sakib.splitSense.model.UpdateUpiRequest;
-import com.sakib.splitSense.model.UpdateUserRequest;
 import com.sakib.splitSense.model.User;
 import com.sakib.splitSense.repository.UserRepository;
+import com.sakib.splitSense.service.AccountService;
 import com.sakib.splitSense.service.CurrentUser;
 import com.sakib.splitSense.service.UserService;
 import jakarta.validation.Valid;
@@ -28,6 +29,9 @@ public class UserController {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private AccountService accountService;
+
     @GetMapping("/me")
     public User getCurrentUser(Authentication authentication) {
         return userService.getUserById(Long.valueOf(authentication.getName()));
@@ -50,31 +54,13 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserById(id));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<?> updateUser(@PathVariable Long id,
-                                        @Valid @RequestBody UpdateUserRequest request,
-                                        Authentication authentication) {
-        if (!isSelf(id, authentication)) {
-            return forbidden();
-        }
-        return ResponseEntity.ok(userService.updateUser(id, request.name(), request.email()));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteUser(@PathVariable Long id, Authentication authentication) {
-        if (!isSelf(id, authentication)) {
-            return forbidden();
-        }
-        userService.deleteUser(id);
+    @PostMapping("/me/delete")
+    public ResponseEntity<Void> deleteMyAccount(@Valid @RequestBody DeleteAccountRequest request) {
+        accountService.deleteMyAccount(request.password());
         return ResponseEntity.noContent().build();
     }
 
     private boolean isSelf(Long id, Authentication authentication) {
         return String.valueOf(id).equals(authentication.getName());
-    }
-
-    private ResponseEntity<?> forbidden() {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(Map.of("error", "You can only change your own account"));
     }
 }

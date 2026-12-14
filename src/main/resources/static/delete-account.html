@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your SplitSense account</title>
+<body style="font-family:sans-serif;max-width:420px;margin:40px auto;padding:0 16px">
+<h2>Delete your SplitSense account</h2>
+<p>Your name, email, password and UPI ID are removed. Expense and payment records in shared
+groups are kept without your name or contact details. Groups with no other members are deleted.
+This cannot be undone.</p>
+<p><input id="email" type="email" placeholder="Email"></p>
+<p><input id="password" type="password" placeholder="Password"></p>
+<p><button id="go">Delete my account</button></p>
+<p id="msg"></p>
+<script>
+const $ = id => document.getElementById(id);
+const post = (url, body, token) => fetch(url, {
+  method: "POST",
+  headers: {"Content-Type": "application/json", ...(token && {Authorization: "Bearer " + token})},
+  body: JSON.stringify(body)
+});
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  $("msg").textContent = "Working... this can take a minute.";
+  try {
+    const password = $("password").value;
+    const login = await post("/api/auth/login", {email: $("email").value, password});
+    if (!login.ok) throw new Error("Wrong email or password.");
+    const res = await post("/api/users/me/delete", {password}, (await login.json()).token);
+    if (!res.ok) throw new Error("Could not delete the account. Try again.");
+    $("msg").textContent = "Your account has been deleted.";
+  } catch (e) {
+    $("msg").textContent = e.message;
+    $("go").disabled = false;
+  }
+};
+</script>
+</body>

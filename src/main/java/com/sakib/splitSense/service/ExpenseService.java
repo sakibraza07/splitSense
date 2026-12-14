@@ -72,10 +72,10 @@ public class ExpenseService {
             throw new IllegalArgumentException("Payer is not a member of this group");
         }
 
-        List<User> sharers = members;
+        List<User> sharers = members.stream().filter(m -> !m.isDeleted()).toList();
         if (participantIds != null) {
             java.util.Set<Long> wanted = new java.util.HashSet<>(participantIds);
-            sharers = members.stream().filter(m -> wanted.contains(m.getId())).toList();
+            sharers = sharers.stream().filter(m -> wanted.contains(m.getId())).toList();
             if (wanted.isEmpty() || sharers.size() != wanted.size()) {
                 throw new IllegalArgumentException("Choose at least one person, all from this group");
             }

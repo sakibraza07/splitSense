@@ -18,6 +18,24 @@ public class User {
     @Column(name = "password_hash")
     private String passwordHash;
 
+    // null = active account. Nullable, so it can be added to existing rows
+    @JsonIgnore
+    @Column(name = "deleted_at")
+    private java.time.LocalDateTime deletedAt;
+
+    public java.time.LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(java.time.LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    // sent to the app as "deleted": true/false
+    public boolean isDeleted() {
+        return deletedAt != null;
+    }
+
     // getters/setters
 
     public Long getId() {

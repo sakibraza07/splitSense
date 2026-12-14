@@ -59,18 +59,7 @@ public class GroupService {
         return guard.requireMember(id, currentUser.get());
     }
 
-    // Any member can add people
-    public Group addMember(Long groupId, String email) {
-        Group group = guard.requireMember(groupId, currentUser.get());
-        User newMember = userRepo.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No account with that email"));
-        boolean already = group.getMembers().stream()
-                .anyMatch(u -> u.getId().equals(newMember.getId()));
-        if (!already) {
-            group.getMembers().add(newMember);
-        }
-        return groupRepo.save(group);
-    }
+
 
     // Only the owner can rename
     public Group updateGroup(Long id, String name) {

@@ -1,6 +1,4 @@
 package com.sakib.splitSense.controller;
-
-import com.sakib.splitSense.model.AddMemberRequest;
 import com.sakib.splitSense.model.CreateGroupRequest;
 import com.sakib.splitSense.model.Group;
 import com.sakib.splitSense.model.JoinGroupRequest;
@@ -35,10 +33,6 @@ public class GroupController {
         return groupService.getGroupById(id);
     }
 
-    @PostMapping("/{groupId}/members")
-    public Group addMember(@PathVariable Long groupId, @Valid @RequestBody AddMemberRequest request) {
-        return groupService.addMember(groupId, request.getEmail());
-    }
 
     @PutMapping("/{id}")
     public Group updateGroup(@PathVariable Long id, @Valid @RequestBody CreateGroupRequest request) {

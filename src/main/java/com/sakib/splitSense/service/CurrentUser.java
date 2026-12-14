@@ -20,6 +20,7 @@ public class CurrentUser {
         // Your JWT stores the user's ID as the subject, so getName() returns e.g. "3"
         Long userId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName());
         return userRepo.findById(userId)
+                .filter(u -> !u.isDeleted())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
     }
 }
