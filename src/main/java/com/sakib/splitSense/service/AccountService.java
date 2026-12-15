@@ -71,4 +71,13 @@ public class AccountService {
         me.setUpiId(null);
         me.setDeletedAt(LocalDateTime.now());
     }
-}
+        @Transactional
+        public void changeMyPassword (String currentPassword, String newPassword){
+            User me = currentUser.get();
+            // 400, not 401: the app treats 401 as "log out"
+            if (me.getPasswordHash() == null || !passwordEncoder.matches(currentPassword, me.getPasswordHash())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is wrong");
+            }
+            me.setPasswordHash(passwordEncoder.encode(newPassword));
+        }
+    }

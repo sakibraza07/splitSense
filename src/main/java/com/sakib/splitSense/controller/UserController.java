@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
+import com.sakib.splitSense.model.ChangePasswordRequest;
 import java.util.Map;
 
 @RestController
@@ -57,6 +57,13 @@ public class UserController {
     @PostMapping("/me/delete")
     public ResponseEntity<Void> deleteMyAccount(@Valid @RequestBody DeleteAccountRequest request) {
         accountService.deleteMyAccount(request.password());
+        return ResponseEntity.noContent().build();
+
+    }
+
+    @PostMapping("/me/password")
+    public ResponseEntity<Void> changeMyPassword(@Valid @RequestBody ChangePasswordRequest request) {
+        accountService.changeMyPassword(request.currentPassword(), request.newPassword());
         return ResponseEntity.noContent().build();
     }
 
