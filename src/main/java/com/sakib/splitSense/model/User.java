@@ -80,4 +80,9 @@ public class User {
     public void setUpiId(String upiId) {
         this.upiId = upiId;
     }
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private byte[] avatar;
+
+    public byte[] getAvatar() { return avatar; }
+    public void setAvatar(byte[] avatar) { this.avatar = avatar; }
 }

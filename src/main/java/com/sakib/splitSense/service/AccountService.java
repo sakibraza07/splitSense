@@ -69,6 +69,7 @@ public class AccountService {
         me.setEmail("deleted-" + me.getId() + "@deleted.invalid");
         me.setPasswordHash(null);
         me.setUpiId(null);
+        me.setAvatar(null);
         me.setDeletedAt(LocalDateTime.now());
     }
         @Transactional

@@ -15,6 +15,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import com.sakib.splitSense.model.ChangePasswordRequest;
 import java.util.Map;
+import org.springframework.http.MediaType;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/users")
@@ -64,6 +66,31 @@ public class UserController {
     @PostMapping("/me/password")
     public ResponseEntity<Void> changeMyPassword(@Valid @RequestBody ChangePasswordRequest request) {
         accountService.changeMyPassword(request.currentPassword(), request.newPassword());
+        return ResponseEntity.noContent().build();
+    }
+    @PutMapping(value = "/me/avatar", consumes = "image/jpeg")
+    public ResponseEntity<Void> uploadMyAvatar(@RequestBody byte[] image) {
+        if (image.length == 0 || image.length > 200_000) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Photo is too large");
+        }
+        User user = currentUser.get();
+        user.setAvatar(image);
+        userRepository.save(user);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/me/avatar")
+    public ResponseEntity<byte[]> getMyAvatar() {
+        byte[] avatar = currentUser.get().getAvatar();
+        if (avatar == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(avatar);
+    }
+
+    @DeleteMapping("/me/avatar")
+    public ResponseEntity<Void> deleteMyAvatar() {
+        User user = currentUser.get();
+        user.setAvatar(null);
+        userRepository.save(user);
         return ResponseEntity.noContent().build();
     }
 
