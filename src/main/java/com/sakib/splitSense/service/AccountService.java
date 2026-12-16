@@ -8,7 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
+import java.util.Objects;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -81,4 +81,17 @@ public class AccountService {
             }
             me.setPasswordHash(passwordEncoder.encode(newPassword));
         }
+    @Transactional(readOnly = true)
+    public byte[] getVisibleAvatar(Long userId) {
+        User me = currentUser.get();
+        if (userId.equals(me.getId())) return me.getAvatar();
+        // only people who share a group with you
+        return groupRepo.findByMembers_Id(me.getId()).stream()
+                .flatMap(g -> g.getMembers().stream())
+                .filter(u -> u.getId().equals(userId))
+                .map(User::getAvatar)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+    }
     }

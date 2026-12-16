@@ -93,6 +93,12 @@ public class UserController {
         userRepository.save(user);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/{id}/avatar")
+    public ResponseEntity<byte[]> getUserAvatar(@PathVariable Long id) {
+        byte[] avatar = accountService.getVisibleAvatar(id);
+        if (avatar == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(avatar);
+    }
 
     private boolean isSelf(Long id, Authentication authentication) {
         return String.valueOf(id).equals(authentication.getName());
